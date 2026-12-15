@@ -12,7 +12,7 @@ data "aws_iam_policy_document" "aikido_trust" {
 
     principals {
       type        = "AWS"
-      identifiers = ["arn:aws:iam::${aikido_account_id}:role/service-role/${aikido_role_name}"]
+      identifiers = ["arn:aws:iam::${var.iam_monitor_aikido_account_id}:role/service-role/${var.iam_monitor_aikido_role_name}"]
     }
 
     condition {
@@ -26,13 +26,13 @@ data "aws_iam_policy_document" "aikido_trust" {
 resource "aws_iam_role_policy_attachment" "aikido-managed-role" {
   count      = var.iam_monitor_enable_aikido_role ? 1 : 0
   policy_arn = "arn:aws:iam::aws:policy/SecurityAudit"
-  role       = aws_iam_role.aikido-security-readonly-role.id
+  role       = aws_iam_role.aikido-security-readonly-role[0].id
 }
 
 resource "aws_iam_role_policy" "aikido-security-policy" {
   count = var.iam_monitor_enable_aikido_role ? 1 : 0
   name  = "aikido-security-policy"
-  role  = aws_iam_role.aikido-security-readonly-role.id
+  role  = aws_iam_role.aikido-security-readonly-role[0].id
 
   policy = data.aws_iam_policy_document.aikido_policy.json
 }
@@ -110,7 +110,7 @@ data "aws_iam_policy_document" "aikido_ecr_trust" {
 resource "aws_iam_role_policy" "aikido-security-ecr-policy" {
   count = var.iam_monitor_enable_aikido_ecr_role ? 1 : 0
   name  = "aikido-security-ecr-policy"
-  role  = aws_iam_role.aikido-security-ecr-readonly-role.id
+  role  = aws_iam_role.aikido-security-ecr-readonly-role[0].id
 
   policy = data.aws_iam_policy_document.aikido_ecr_policy.json
 }
