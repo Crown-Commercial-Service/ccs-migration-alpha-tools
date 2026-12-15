@@ -64,12 +64,12 @@ data "aws_iam_policy_document" "cloudquery_policy" {
 
 resource "aws_iam_role_policy_attachment" "cloudquery_policy" {
   count      = var.iam_monitor_enable_cloudquery_role ? 1 : 0
-  role       = aws_iam_role.cloudquery_role.name
+  role       = aws_iam_role.cloudquery_role[0].name
   policy_arn = aws_iam_policy.cloudquery_policy.arn
 }
 
 resource "aws_iam_role_policy_attachment" "cloudquery_readonly" {
   count      = var.iam_monitor_enable_cloudquery_role ? 1 : 0
-  role       = aws_iam_role.cloudquery_role.name
+  role       = aws_iam_role.cloudquery_role[0].name
   policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
 }
