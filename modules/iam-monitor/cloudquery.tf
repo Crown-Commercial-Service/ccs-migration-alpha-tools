@@ -1,5 +1,5 @@
 resource "aws_iam_role" "cloudquery_role" {
-  count              = var.enable_cloudquery_role ? 1 : 0
+  count              = var.iam_monitor_enable_cloudquery_role ? 1 : 0
   name               = "gca_cloudquery_role"
   description        = "CloudQuery Role for cross-account access"
   assume_role_policy = data.aws_iam_policy_document.cloudquery_trust.json
@@ -13,19 +13,19 @@ data "aws_iam_policy_document" "cloudquery_trust" {
 
     principals {
       type        = "AWS"
-      identifiers = [var.cloudquery_aws_account_id]
+      identifiers = [var.iam_monitor_cloudquery_aws_account_id]
     }
 
     condition {
       test     = "StringEquals"
       variable = "sts:ExternalId"
-      values   = [var.cloudquery_external_id]
+      values   = [var.iam_monitor_cloudquery_external_id]
     }
   }
 }
 
 resource "aws_iam_policy" "cloudquery_policy" {
-  count       = var.enable_cloudquery_role ? 1 : 0
+  count       = var.iam_monitor_enable_cloudquery_role ? 1 : 0
   name        = "gca-cloudquery-policy"
   description = "Allow CloudQuery access to account resources"
   policy      = data.aws_iam_policy_document.cloudquery_policy.json
@@ -63,13 +63,13 @@ data "aws_iam_policy_document" "cloudquery_policy" {
 }
 
 resource "aws_iam_role_policy_attachment" "cloudquery_policy" {
-  count      = var.enable_cloudquery_role ? 1 : 0
+  count      = var.iam_monitor_enable_cloudquery_role ? 1 : 0
   role       = aws_iam_role.cloudquery_role.name
   policy_arn = aws_iam_policy.cloudquery_policy.arn
 }
 
 resource "aws_iam_role_policy_attachment" "cloudquery_readonly" {
-  count      = var.enable_cloudquery_role ? 1 : 0
+  count      = var.iam_monitor_enable_cloudquery_role ? 1 : 0
   role       = aws_iam_role.cloudquery_role.name
   policy_arn = "arn:aws:iam::aws:policy/ReadOnlyAccess"
 }
