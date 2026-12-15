@@ -1,6 +1,6 @@
 #General Readonly role for Aikido
 resource "aws_iam_role" "aikido-security-readonly-role" {
-  count              = var.enable_aikido_role ? 1 : 0
+  count              = var.iam_monitor_enable_aikido_role ? 1 : 0
   name               = "gca_aikido_role"
   assume_role_policy = data.aws_iam_policy_document.aikido_trust.json
 }
@@ -18,19 +18,19 @@ data "aws_iam_policy_document" "aikido_trust" {
     condition {
       test     = "StringEquals"
       variable = "sts:ExternalId"
-      values   = [var.aikido_external_id]
+      values   = [var.iam_monitor_aikido_external_id]
     }
   }
 }
 
 resource "aws_iam_role_policy_attachment" "aikido-managed-role" {
-  count      = var.enable_aikido_role ? 1 : 0
+  count      = var.iam_monitor_enable_aikido_role ? 1 : 0
   policy_arn = "arn:aws:iam::aws:policy/SecurityAudit"
   role       = aws_iam_role.aikido-security-readonly-role.id
 }
 
 resource "aws_iam_role_policy" "aikido-security-policy" {
-  count = var.enable_aikido_role ? 1 : 0
+  count = var.iam_monitor_enable_aikido_role ? 1 : 0
   name  = "aikido-security-policy"
   role  = aws_iam_role.aikido-security-readonly-role.id
 
@@ -84,7 +84,7 @@ data "aws_iam_policy_document" "aikido_policy" {
 
 #ECR Readonly role for Aikido
 resource "aws_iam_role" "aikido-security-ecr-readonly-role" {
-  count              = var.enable_aikido_ecr_role ? 1 : 0
+  count              = var.iam_monitor_enable_aikido_ecr_role ? 1 : 0
   name               = "gca_aikido_ecr_role"
   assume_role_policy = data.aws_iam_policy_document.aikido_ecr_trust.json
 }
@@ -96,19 +96,19 @@ data "aws_iam_policy_document" "aikido_ecr_trust" {
 
     principals {
       type        = "AWS"
-      identifiers = ["arn:aws:iam::${var.aikido_account_id}:role/service-role/${var.aikido_role_ecr_name}"]
+      identifiers = ["arn:aws:iam::${var.iam_monitor_aikido_account_id}:role/service-role/${var.iam_monitor_aikido_role_ecr_name}"]
     }
 
     condition {
       test     = "StringEquals"
       variable = "sts:ExternalId"
-      values   = [var.aikido_ecr_external_id]
+      values   = [var.iam_monitor_aikido_ecr_external_id]
     }
   }
 }
 
 resource "aws_iam_role_policy" "aikido-security-ecr-policy" {
-  count = var.enable_aikido_ecr_role ? 1 : 0
+  count = var.iam_monitor_enable_aikido_ecr_role ? 1 : 0
   name  = "aikido-security-ecr-policy"
   role  = aws_iam_role.aikido-security-ecr-readonly-role.id
 
